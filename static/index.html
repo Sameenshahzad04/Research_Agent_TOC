@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TOC Research Agent</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf_viewer.min.css" />
+    <link rel="stylesheet" href="/static/style.css?v=4" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" defer></script>
+    <script src="/static/app.js?v=4" defer></script>
+</head>
+
+<body>
+    <header>
+        <div class="brand">
+            <div class="brand-icon">TOC</div>
+            <h1>Document Research Agent</h1>
+        </div>
+        <div class="header-actions">
+            <button class="toggle-viewer-btn" id="toggleViewerBtn" type="button">Hide Doc Viewer</button>
+            <div class="status-pill">
+                <span class="dot"></span>
+                <span id="statusText">Connecting...</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="workspace" id="workspace">
+        <!-- Left Sidebar -->
+        <aside class="sidebar">
+            <div class="upload-zone" id="uploadZone" role="button" tabindex="0" aria-label="Upload PDF, DOCX, or TXT">
+                <div class="upload-icon-wrap">
+                    <svg class="upload-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                </div>
+                <button type="button" class="upload-cta-btn" id="uploadCtaBtn">
+                    Upload PDF, DOCX, or TXT
+                </button>
+                <span class="upload-subtext" id="uploadHint">Drag &amp; drop a file here or click to browse</span>
+                <div class="upload-progress" id="uploadProgress" style="display:none;">
+                    <div class="upload-progress-bar"></div>
+                </div>
+                <input type="file" id="fileInput" accept=".pdf,.docx,.txt" hidden />
+            </div>
+
+            <div class="sidebar-header">
+                <span>Indexed Outlines</span>
+                <button class="refresh-btn" id="refreshBtn" type="button">Refresh</button>
+            </div>
+
+            <div class="doc-list" id="docList"></div>
+        </aside>
+
+        <!-- Center Panel: Selectable PDF / DOCX / TXT Viewer -->
+        <section class="viewer-panel" id="viewerPanel">
+            <div class="viewer-topbar">
+                <span class="viewer-title" id="viewerTitle">Select a document or section on the left to preview</span>
+                <div class="viewer-controls">
+                    <span class="page-indicator" id="pageIndicator" style="display:none;">Page 1 / 1</span>
+                    <input type="number" id="jumpPageInput" min="1" placeholder="Page #" title="Jump to PDF page" />
+                    <button class="refresh-btn" id="jumpPageBtn" type="button">Go</button>
+                    <a class="refresh-btn" id="openExternalLink" href="#" target="_blank" rel="noopener"
+                        style="display:none;">Open Tab</a>
+                    <button class="delete-doc-btn" id="deleteCurrentDocBtn" type="button" style="display:none;"
+                        title="Delete open document">Delete</button>
+                </div>
+            </div>
+
+            <div class="viewer-placeholder" id="viewerPlaceholder">
+                Click any document or TOC section from the sidebar to view it here. Highlight any text to attach it to
+                your question.
+            </div>
+
+            <div class="pdf-scroll-container" id="pdfScrollContainer"></div>
+            <div class="doc-text-viewer" id="docTextViewer"></div>
+
+            <button type="button" class="selection-popover" id="selectionPopover">
+                + Ask about selection
+            </button>
+        </section>
+
+        <!-- Right Panel: Targeted Chat -->
+        <main class="chat-container">
+            <div class="chat-topbar">
+                <span>Highlight text on the doc or pick a page/section below</span>
+                <button class="clear-btn" id="clearChatBtn" type="button">Clear Chat</button>
+            </div>
+
+            <div class="messages" id="messages">
+                <div class="msg-row assistant">
+                    <div class="msg-bubble">Hello! Open any PDF, DOCX, or TXT on the left, highlight text with your
+                        cursor, or ask things like <strong>"explain this page"</strong>.</div>
+                </div>
+            </div>
+
+            <form class="composer" id="chatForm">
+                <div class="selected-quote-bar" id="selectedQuoteBar" style="display:none;">
+                    <div class="quote-content">
+                        <span class="quote-label">Selected text:</span>
+                        <span class="quote-preview" id="selectedQuotePreview"></span>
+                    </div>
+                    <button type="button" class="quote-clear-btn" id="clearQuoteBtn"
+                        title="Remove selected text">&times;</button>
+                </div>
+
+                <div class="scope-bar">
+                    <select id="scopeDocSelect" title="Target Document">
+                        <option value="">All Documents</option>
+                    </select>
+                    <select id="scopeSecSelect" title="Target Section / Chunk" disabled>
+                        <option value="">All Sections</option>
+                    </select>
+                    <input type="number" id="scopePageInput" min="1" placeholder="Page #"
+                        title="Active / Target Page" />
+                    <button type="button" class="reset-scope-btn" id="resetScopeBtn"
+                        title="Clear selection">Reset</button>
+                </div>
+
+                <div class="composer-box">
+                    <input type="text" id="chatInput" placeholder="Ask about your selection, this page, or section..."
+                        autocomplete="off" required />
+                    <button type="submit" class="send-btn" id="sendBtn">Send</button>
+                </div>
+            </form>
+        </main>
+    </div>
+</body>
+
+</html>
