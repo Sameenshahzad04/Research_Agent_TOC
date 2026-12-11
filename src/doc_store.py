@@ -42,10 +42,19 @@ class DocStore:
                     file_mtime REAL NOT NULL
                 )
             """)
+
+            # If old sections table exists without sort_order, drop it so it rebuilds cleanly
+            cols = [r["name"] for r in conn.execute("PRAGMA table_info(sections)").fetchall()]
+            if cols and "sort_order" not in cols:
+                conn.execute("DROP TABLE IF EXISTS sections")
+                conn.execute("DELETE FROM documents")
+
+
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS sections (
                     doc_id TEXT NOT NULL,
                     section_id TEXT NOT NULL,
+                    sort_order INTEGER NOT NULL,
                     title TEXT NOT NULL,
                     pages_json TEXT NOT NULL,
                     summary TEXT NOT NULL,
@@ -100,14 +109,15 @@ class DocStore:
             "INSERT OR REPLACE INTO documents (doc_id, title, file_mtime) VALUES (?, ?, ?)",
             (doc_id, title, mtime),
         )
-        for item in outline:
+        for idx, item in enumerate(outline, start=1):
             sec_id = item["section_id"]
             conn.execute(
-                """INSERT INTO sections (doc_id, section_id, title, pages_json, summary, content)
-                   VALUES (?, ?, ?, ?, ?, ?)""",
+                """INSERT INTO sections (doc_id, section_id, sort_order, title, pages_json, summary, content)
+                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
                 (
                     doc_id,
                     sec_id,
+                    idx,
                     item["title"],
                     json.dumps(item.get("pages", [])),
                     item.get("summary", ""),
@@ -125,9 +135,13 @@ class DocStore:
             catalog = []
             for d in docs:
                 secs = conn.execute(
-                    "SELECT section_id, title, pages_json, summary FROM sections WHERE doc_id = ?",
+                    """SELECT section_id, title, pages_json, summary
+                       FROM sections
+                       WHERE doc_id = ?
+                       ORDER BY sort_order ASC""",
                     (d["doc_id"],),
                 ).fetchall()
+
                 outline = [
                     {
                         "section_id": s["section_id"],

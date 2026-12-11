@@ -18,6 +18,7 @@ from config import OPENROUTER_API_KEY, OPENROUTER_BASE_URL, OPENROUTER_MODEL
 from doc_store import doc_store
 
 _current_doc_id: Optional[str] = None
+_current_section_id: Optional[str] = None
 
 
 @tool
@@ -32,6 +33,16 @@ def fetch_section_chunk(doc_id: str, section_id: str) -> str:
         return (
             f"[Error: Only document '{_current_doc_id}' is active. "
             f"Do not call fetch_section_chunk for '{doc_id}'.]"
+        )
+
+    if _current_section_id and section_id != _current_section_id:
+        print(
+            f"[AGENT][NOTE] UI selected section '{_current_section_id}', "
+            f"agent fetched '{section_id}' in '{doc_id}'"
+        )
+        return (
+            f"[Error: The user locked section '{_current_section_id}' in '{_current_doc_id}'. "
+            f"Call fetch_section_chunk with section_id='{_current_section_id}'.]"
         )
 
     print(f"[AGENT][TOOL] Fetching chunk -> doc_id='{doc_id}', section_id='{section_id}'")
@@ -89,6 +100,7 @@ def agent_reasoner(state: AgentState) -> Dict[str, Any]:
     selected_text = (state.get("selected_text") or "").strip()
 
     _current_doc_id = active_doc
+    _current_section_id = active_sec
 
     relevant_outlines = doc_store.find_relevant_outlines(user_query, doc_id=active_doc)
     outline_counts = {d["doc_id"]: len(d.get("outline", [])) for d in relevant_outlines}
@@ -108,9 +120,13 @@ def agent_reasoner(state: AgentState) -> Dict[str, Any]:
             f"(section_id='{active_sec or 'any'}', page={active_page or 'any'}).\n"
             f"- ONLY call `fetch_section_chunk` with doc_id='{active_doc}'. "
             f"NEVER fetch chunks from any other document.\n"
-            f"- If the answer is not found in '{active_doc}', state clearly that "
-            f"'{active_doc}' does not contain that information.\n"
         )
+        if active_page:
+            extra_context += (
+                f"- Pay special attention to page {active_page} when answering and citing.\n"
+            )
+        extra_context += (
+            f"- If the answer is not found in '{active_doc}', state clearly that ")
     else:
         extra_context += (
             "\n=== ALL DOCUMENTS MODE ===\n"

@@ -1,6 +1,6 @@
 # TOC-Driven Document Research Agent
 
-An Agentic RAG system built with **LangGraph**, **FastAPI**, and **SQLite** that answers questions from structured documents (PDF, DOCX, TXT) **without a vector database**.
+An Agentic system built with **LangGraph**, **FastAPI**, and **SQLite** that answers questions from structured documents (PDF, DOCX, TXT) **without a vector database**.
 
 Instead of chunking documents into arbitrary embeddings, the system dynamically extracts each document's **Table of Contents (TOC)**, stores sections and Markdown-converted tables in SQLite, and lets a LangGraph agent fetch only the exact sections it needs.
 

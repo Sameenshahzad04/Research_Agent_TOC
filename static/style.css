@@ -872,3 +872,57 @@ header {
     opacity: 0.5;
     cursor: not-allowed;
 }
+
+.workspace {
+    display: grid;
+    grid-template-columns: 280px 1fr 410px;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.workspace.viewer-hidden {
+    grid-template-columns: 280px 1fr;
+}
+
+.workspace.viewer-hidden .viewer-panel {
+    display: none;
+}
+
+.sidebar,
+.viewer-panel,
+.chat-container {
+    min-width: 0;
+    min-height: 0;
+    position: relative;
+}
+
+.col-resizer {
+    position: absolute;
+    top: 0;
+    width: 6px;
+    height: 100%;
+    cursor: col-resize;
+    background: transparent;
+    transition: background 0.15s ease;
+    z-index: 40;
+}
+
+.col-resizer:hover,
+.col-resizer.dragging {
+    background: var(--accent);
+}
+
+#resizerSidebar {
+    right: -3px;
+}
+
+#resizerChat {
+    left: -3px;
+}
+
+body.resizing-cols,
+body.resizing-cols * {
+    cursor: col-resize !important;
+    user-select: none !important;
+}

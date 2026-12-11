@@ -723,5 +723,66 @@ if (clearChatBtn) {
         }
     });
 }
+(function initColumnResize() {
+    const ws = document.querySelector(".workspace");
+    const sidebar = document.querySelector(".sidebar");
+    const chatBox = document.querySelector(".chat-container");
+    const leftHandle = document.getElementById("resizerSidebar");
+    const rightHandle = document.getElementById("resizerChat");
+    if (!ws || !sidebar || !chatBox) return;
+
+    let sidebarW = 280;
+    let chatW = 410;
+
+    function applyColumns() {
+        if (ws.classList.contains("viewer-hidden")) {
+            ws.style.gridTemplateColumns = `${sidebarW}px 1fr`;
+        } else {
+            ws.style.gridTemplateColumns = `${sidebarW}px 1fr ${chatW}px`;
+        }
+    }
+
+    function startDrag(handle, onMove) {
+        if (!handle) return;
+        handle.addEventListener("mousedown", (e) => {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+
+            const startX = e.clientX;
+            const startSidebarW = sidebar.getBoundingClientRect().width;
+            const startChatW = chatBox.getBoundingClientRect().width;
+
+            handle.classList.add("dragging");
+            document.body.classList.add("resizing-cols");
+
+            const moveFn = (ev) => {
+                onMove(ev.clientX - startX, startSidebarW, startChatW);
+                applyColumns();
+            };
+
+            const upFn = () => {
+                handle.classList.remove("dragging");
+                document.body.classList.remove("resizing-cols");
+                document.removeEventListener("mousemove", moveFn);
+                document.removeEventListener("mouseup", upFn);
+            };
+
+            document.addEventListener("mousemove", moveFn);
+            document.addEventListener("mouseup", upFn);
+        });
+    }
+
+    startDrag(leftHandle, (dx, startSidebarW) => {
+        const maxSidebar = Math.max(220, ws.clientWidth - chatW - 260);
+        sidebarW = Math.max(180, Math.min(maxSidebar, startSidebarW + dx));
+    });
+
+    startDrag(rightHandle, (dx, _startSidebarW, startChatW) => {
+        const maxChat = Math.max(280, ws.clientWidth - sidebarW - 260);
+        chatW = Math.max(260, Math.min(maxChat, startChatW - dx));
+    });
+})();
+
 
 loadDocuments();
