@@ -13,6 +13,12 @@ from pydantic import BaseModel
 from agent import agent_app
 from config import BASE_DIR, DOCS_DIR
 from doc_store import doc_store
+from pathlib import Path
+import sys
+
+SRC_DIR = str(Path(__file__).resolve().parent)
+if SRC_DIR not in sys.path:
+    sys.path.insert(0, SRC_DIR)
 
 app = FastAPI(
     title="HEC Policy & Document Research Agent",
