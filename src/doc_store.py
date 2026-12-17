@@ -15,10 +15,12 @@ from extractor import (
     extract_docx_toc_and_sections,
     extract_text_from_txt,
 )
+import os
 
-DB_PATH = BASE_DIR / "data" / "doc_index.db"
+# DB_PATH = BASE_DIR / "data" / "doc_index.db"
 
 
+DB_PATH = Path(os.getenv("DOC_INDEX_DB_PATH", str(BASE_DIR / "data" / "doc_index.db")))
 class DocStore:
     def __init__(self, docs_dir: Path = DOCS_DIR, db_path: Path = DB_PATH):
         self.docs_dir = docs_dir
