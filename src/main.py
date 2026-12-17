@@ -39,7 +39,6 @@ app.add_middleware(
 static_dir = BASE_DIR / "static"
 if not static_dir.exists():
     static_dir = Path(__file__).resolve().parent / "static"
-static_dir.mkdir(parents=True, exist_ok=True)
 
 is_vercel = bool(os.environ.get("VERCEL"))
 docs_dir = Path("/tmp/docs") if is_vercel else DOCS_DIR
@@ -50,10 +49,8 @@ docs_dir.mkdir(parents=True, exist_ok=True)
 
 if static_dir.exists():
     app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
+app.mount("/docs", StaticFiles(directory=str(docs_dir)), name="docs")
 
-app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
-DOCS_DIR.mkdir(parents=True, exist_ok=True)
-app.mount("/docs", StaticFiles(directory=str(DOCS_DIR)), name="docs")
 
 class ChatRequest(BaseModel):
     message: str
