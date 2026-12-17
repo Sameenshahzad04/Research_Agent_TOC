@@ -1,7 +1,13 @@
 """FastAPI Server for TOC Document Research Agent."""
 from pathlib import Path
+import os
 import shutil
+import sys
 from typing import Dict, List, Optional
+
+SRC_DIR = str(Path(__file__).resolve().parent)
+if SRC_DIR not in sys.path:
+    sys.path.insert(0, SRC_DIR)
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -13,12 +19,6 @@ from pydantic import BaseModel
 from agent import agent_app
 from config import BASE_DIR, DOCS_DIR
 from doc_store import doc_store
-from pathlib import Path
-import sys
-
-SRC_DIR = str(Path(__file__).resolve().parent)
-if SRC_DIR not in sys.path:
-    sys.path.insert(0, SRC_DIR)
 
 app = FastAPI(
     title="HEC Policy & Document Research Agent",
@@ -40,6 +40,16 @@ static_dir = BASE_DIR / "static"
 if not static_dir.exists():
     static_dir = Path(__file__).resolve().parent / "static"
 static_dir.mkdir(parents=True, exist_ok=True)
+
+is_vercel = bool(os.environ.get("VERCEL"))
+docs_dir = Path("/tmp/docs") if is_vercel else DOCS_DIR
+
+if not is_vercel:
+    static_dir.mkdir(parents=True, exist_ok=True)
+docs_dir.mkdir(parents=True, exist_ok=True)
+
+if static_dir.exists():
+    app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 
 app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 DOCS_DIR.mkdir(parents=True, exist_ok=True)
