@@ -36,9 +36,11 @@ app.add_middleware(
 )
 
 # Check BASE_DIR / "static" first; fallback to Path(__file__).resolve().parent / "static"
-static_dir = BASE_DIR / "static"
-if not static_dir.exists():
-    static_dir = Path(__file__).resolve().parent / "static"
+repo_root = Path(__file__).resolve().parent.parent
+src_root = Path(__file__).resolve().parent
+candidate_static = [repo_root / "static", src_root / "static", BASE_DIR / "static"]
+static_dir = next((p for p in candidate_static if (p / "index.html").exists()), repo_root / "static")
+
 
 is_vercel = bool(os.environ.get("VERCEL"))
 docs_dir = Path("/tmp/docs") if is_vercel else DOCS_DIR
