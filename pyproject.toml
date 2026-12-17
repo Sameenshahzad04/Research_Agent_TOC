@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
+entrypoint = "src.main:app"
 dependencies = [
     "fastapi>=0.110.0",
     "fonttools>=4.69.1",

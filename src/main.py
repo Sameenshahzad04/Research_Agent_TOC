@@ -51,7 +51,15 @@ docs_dir.mkdir(parents=True, exist_ok=True)
 
 if static_dir.exists():
     app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
-app.mount("/docs", StaticFiles(directory=str(docs_dir)), name="docs")
+
+
+@app.get("/docs/{filename}")
+def serve_document(filename: str):
+    """Serve a document for the viewer (works for files uploaded at runtime)."""
+    path = docs_dir / Path(filename).name
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Document not found.")
+    return FileResponse(str(path), content_disposition_type="inline", filename=path.name)
 
 
 class ChatRequest(BaseModel):

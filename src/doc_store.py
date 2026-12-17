@@ -16,11 +16,23 @@ from extractor import (
     extract_text_from_txt,
 )
 import os
+import shutil
 
 # DB_PATH = BASE_DIR / "data" / "doc_index.db"
 is_vercel = bool(os.environ.get("VERCEL"))
 default_db_path = Path("/tmp/doc_index.db") if is_vercel else (BASE_DIR / "data" / "doc_index.db")
 DB_PATH = Path(os.getenv("DOC_INDEX_DB_PATH", str(default_db_path)))
+
+
+def seed_docs() -> None:
+    """On Vercel, copy the PDFs committed in docs/ into the writable /tmp/docs."""
+    if not os.environ.get("VERCEL") or not DOCS_DIR.exists():
+        return
+    target = Path("/tmp/docs")
+    target.mkdir(parents=True, exist_ok=True)
+    for source in DOCS_DIR.iterdir():
+        if source.is_file() and not (target / source.name).exists():
+            shutil.copy2(source, target / source.name)
 
 
 class DocStore:
@@ -211,5 +223,7 @@ class DocStore:
                 return None
             return {"title": row["title"], "content": row["content"]}
 
+
+seed_docs()
 
 doc_store = DocStore()
