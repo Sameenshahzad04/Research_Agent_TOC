@@ -18,13 +18,23 @@ from extractor import (
 import os
 
 # DB_PATH = BASE_DIR / "data" / "doc_index.db"
+is_vercel = bool(os.environ.get("VERCEL"))
+default_db_path = Path("/tmp/doc_index.db") if is_vercel else (BASE_DIR / "data" / "doc_index.db")
+DB_PATH = Path(os.getenv("DOC_INDEX_DB_PATH", str(default_db_path)))
 
 
-DB_PATH = Path(os.getenv("DOC_INDEX_DB_PATH", str(BASE_DIR / "data" / "doc_index.db")))
 class DocStore:
     def __init__(self, docs_dir: Path = DOCS_DIR, db_path: Path = DB_PATH):
-        self.docs_dir = docs_dir
-        self.db_path = db_path
+        default_docs_dir = Path(docs_dir) if docs_dir is not None else DOCS_DIR
+        if os.environ.get("VERCEL"):
+            default_docs_dir = Path("/tmp/docs")
+        self.docs_dir = default_docs_dir
+
+        resolved_db = Path(db_path) if db_path is not None else DB_PATH
+        if os.environ.get("VERCEL") and str(resolved_db).startswith("/var/task"):
+            resolved_db = Path("/tmp/doc_index.db")
+        self.db_path = resolved_db
+
         self.table_extractor = TableExtractor()
         self._init_db()
         self.sync_docs()
