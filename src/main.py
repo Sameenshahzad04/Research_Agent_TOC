@@ -73,9 +73,16 @@ class ChatResponse(BaseModel):
     relevant_outlines: List[str] = []
 
 
+# @app.get("/")
+# def read_root():
+#     return FileResponse(str(static_dir / "index.html"))
+
 @app.get("/")
 def read_root():
-    return FileResponse(str(static_dir / "index.html"))
+    index_file = static_dir / "index.html"
+    if index_file.exists():
+        return FileResponse(str(index_file))
+    return {"status": "online", "message": "API running, index.html not found"}
 
 
 @app.get("/health")
@@ -120,25 +127,26 @@ async def upload_document(file: UploadFile = File(...)):
             detail="Only .pdf, .docx, and .txt files are allowed.",
         )
 
-    save_path = DOCS_DIR / file.filename
+    save_path = docs_dir / file.filename
     with open(save_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
     doc_store.reload()
     return {"message": f"Successfully uploaded {file.filename}"}
 
+
+
+
 @app.delete("/documents/{doc_id}")
 def delete_document(doc_id: str):
     """Delete a document from docs/ and remove it from the TOC index."""
     safe_name = Path(doc_id).name
-    target_path = DOCS_DIR / safe_name
+    target_path = docs_dir / safe_name
     if not target_path.exists():
         raise HTTPException(status_code=404, detail="Document not found.")
 
     target_path.unlink()
     doc_store.reload()
     return {"message": f"Deleted {safe_name}"}
-
-
 
 @app.post("/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest):
