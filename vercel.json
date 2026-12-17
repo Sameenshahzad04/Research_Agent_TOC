@@ -1,7 +1,19 @@
 {
     "rewrites": [
         {
-            "source": "/(.*)",
+            "source": "/health",
+            "destination": "/api/index.py"
+        },
+        {
+            "source": "/documents(.*)",
+            "destination": "/api/index.py"
+        },
+        {
+            "source": "/chat",
+            "destination": "/api/index.py"
+        },
+        {
+            "source": "/",
             "destination": "/api/index.py"
         }
     ]
